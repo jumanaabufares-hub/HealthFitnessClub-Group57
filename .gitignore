@@ -1,0 +1,13 @@
+# db personal credentials
+.env
+.env.*
+
+# cache
+__pycache__/
+*.pyc
+
+.venv/
+venv/
+
+.vs/
+.vscode/
