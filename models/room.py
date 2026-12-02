@@ -9,7 +9,7 @@ class Room(Base):
     room_name: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
     capacity: Mapped[int] = mapped_column(Integer, nullable=False)
 
-    pt_sessions: Mapped[list["PTSession"]] = relationship("PTSession", back_populates="room", cascade="all, delete-orphan")
+    pt_sessions: Mapped[list["PTSession"]] = relationship("PTSession", back_populates="room")
     
 
     __table_args__ = (
