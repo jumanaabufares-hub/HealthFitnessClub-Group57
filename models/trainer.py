@@ -14,4 +14,4 @@ class Trainer(Base):
     specialization:Mapped[str|None] = mapped_column(Text, nullable=True)
 
     availability: Mapped[list["TrainerAvailability"]] = relationship("TrainerAvailability", back_populates="trainer", cascade="all, delete-orphan")
-    pt_sessions: Mapped[list["PTSession"]] = relationship("PTSession", back_populates="trainer", cascade="all, delete-orphan")
+    pt_sessions: Mapped[list["PTSession"]] = relationship("PTSession", back_populates="trainer")
