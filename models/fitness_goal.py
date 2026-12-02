@@ -1,6 +1,6 @@
 from datetime import date
 from sqlalchemy import Integer,ForeignKey, Text, Float, Date 
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
 
 
@@ -18,3 +18,4 @@ class FitnessGoal(Base):
     achieved_date:Mapped[date|None]=mapped_column(Date, nullable=True)
     
     goal_status:Mapped[str]=mapped_column(Text, nullable=False, default="In Progress")
+    member: Mapped["Member"] = relationship(back_populates="fitness_goals")

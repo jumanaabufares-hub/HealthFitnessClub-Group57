@@ -1,6 +1,6 @@
 from datetime import date
 from sqlalchemy import Integer, ForeignKey, Text, Date
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
 
 
@@ -15,3 +15,7 @@ class Invoice(Base):
     issue_date:Mapped[date]=mapped_column(Date, nullable=False)
 
     invoice_status:Mapped[str]=mapped_column(Text, nullable=False, default="Unpaid")
+    member: Mapped["Member"] = relationship(back_populates="invoices")
+    line_items: Mapped[list["InvoiceLineItem"]] = relationship(back_populates="invoice")
+    payments: Mapped[list["Payment"]] = relationship(back_populates="invoice")
+
