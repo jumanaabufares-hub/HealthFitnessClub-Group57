@@ -1,6 +1,9 @@
+from models.invoice import Invoice
+from models.invoice_line_item import InvoiceLineItem
+from models.payment import Payment
 #member profile operations
 # Base for tables and engine for db connection, sessionLocal for creating sessions
-from sqlalchemy.orm import session
+from sqlalchemy.orm import session, selectinload
 from database import Base, engine, SessionLocal
 
 #select is needed to read log entries
@@ -12,7 +15,7 @@ from models.fitness_goal import FitnessGoal
 from models.health_metric import HealthMetric
 
 #to create tables in postgreSQL:
-Base.metadata.create_all(engine)
+#Base.metadata.create_all(engine)
 
 # operations:
 
@@ -126,6 +129,30 @@ def health_history(member_id):
 
 
 #tests
+if __name__ == "__main__":
+    from sqlalchemy.orm import configure_mappers
+
+    configure_mappers()
+    print("ORM relationships configured successfully!")
+
+    with SessionLocal() as session:
+        member = session.scalar(
+            select(Member)
+            .options(selectinload(Member.fitness_goals))
+            .limit(1)
+        )
+
+        if member:
+            print("Member:", member.first_name)
+            print("Fitness Goals:", member.fitness_goals)
+            print("Health Metrics:", member.health_metrics)
+            print("Invoices:", member.invoices)
+
+            for invoice in member.invoices:
+                print("Line Items:", invoice.line_items)
+                print("Payments:", invoice.payments)
+        else:
+            print("No members found.")
 '''
 if __name__ == "__main__":
     member_id = user_registration(
