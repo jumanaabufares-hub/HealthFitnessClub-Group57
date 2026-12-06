@@ -1,4 +1,5 @@
 
+from datetime import datetime
 from sqlalchemy import Integer, ForeignKey, DateTime, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
@@ -28,7 +29,7 @@ class ClassRegistration(Base):
     )
 
     # Automatically records when the member registers
-    registration_date: Mapped[DateTime] = mapped_column(
+    registration_date: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.now()
     )
 
@@ -36,7 +37,7 @@ class ClassRegistration(Base):
     member = relationship("Member")
     group_class = relationship("GroupClass")
 
-    # Prevent a member from registering for the same class twice
+    # Prevent duplicate registrations
     __table_args__ = (
         UniqueConstraint(
             "member_id",
