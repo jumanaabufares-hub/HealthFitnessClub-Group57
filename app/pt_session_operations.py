@@ -34,8 +34,6 @@ def room_is_free(session, room_id, start_time, end_time, ignore_pt_session_id=No
     if session.scalars(s).first() is not None:
         return False
 
-    #TODO once the GroupClass model is in the repo: also return False if a class uses this room then
-
     return True
 
 
