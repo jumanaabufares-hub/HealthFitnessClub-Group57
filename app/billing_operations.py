@@ -5,6 +5,8 @@ from models.invoice import Invoice
 from models.invoice_line_item import InvoiceLineItem
 from models.payment import Payment
 
+from sqlalchemy import select, func
+
 
 
 #Generate bills (invoice)
@@ -20,10 +22,16 @@ def generate_invoice(member_id, admin_id, issue_date):
 #add line items
 def add_line_item(invoice_id, service_type, amount):
     with SessionLocal() as session:
+        if amount <= 0:
+            print("Line item failed: amount must be greater than zero")
+            return None
         #get invoice with requested id
         invoice = session.get(Invoice, invoice_id)
 
         if invoice is None:
+            return None
+        if invoice.invoice_status == "Paid":
+            print("Line item failed: invoice is already paid")
             return None
 
         new_line_item = InvoiceLineItem(
@@ -40,9 +48,27 @@ def add_line_item(invoice_id, service_type, amount):
 #record payments
 def record_payment(invoice_id, amount_paid, payment_method):
     with SessionLocal() as session:
+        if amount_paid <= 0:
+            print("Payment failed: amount must be greater than zero")
+            return None
         invoice = session.get(Invoice, invoice_id)
 
         if invoice is None:
+            return None
+
+        #invoice total
+        invoice_total = session.scalar(select(func.sum(InvoiceLineItem.amount))
+                                       .where(InvoiceLineItem.invoice_id == invoice_id)) or 0
+
+        # total payments already made
+        total_paid = session.scalar(select(func.sum(Payment.amount_paid))
+                                    .where(Payment.invoice_id == invoice_id)) or 0
+
+        # remaining balance
+        remaining_balance = invoice_total - total_paid
+
+        if amount_paid > remaining_balance:
+            print("Payment failed: amount exceeds remaining balance")
             return None
 
         # new payment record:
@@ -52,6 +78,14 @@ def record_payment(invoice_id, amount_paid, payment_method):
             payment_method=payment_method
         )
         session.add(new_payment)
+        new_total_paid = total_paid + amount_paid
+
+        if new_total_paid >= invoice_total:
+            invoice.invoice_status = "Paid"
+        elif new_total_paid > 0:
+            invoice.invoice_status = "Partially Paid"
+        else:
+            invoice.invoice_status = "Unpaid"
         session.commit()
 
         return new_payment.payment_id

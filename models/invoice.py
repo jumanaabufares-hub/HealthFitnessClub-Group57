@@ -18,4 +18,4 @@ class Invoice(Base):
     member: Mapped["Member"] = relationship(back_populates="invoices")
     line_items: Mapped[list["InvoiceLineItem"]] = relationship(back_populates="invoice")
     payments: Mapped[list["Payment"]] = relationship(back_populates="invoice")
-
+    admin: Mapped["AdminStaff"] = relationship( back_populates="invoices")

@@ -2,7 +2,7 @@
 # Room and group class operations
 
 from datetime import datetime
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 
 from database import SessionLocal
@@ -164,6 +164,13 @@ def update_group_class(class_id, class_name=None, description=None,
         if new_capacity <= 0 or new_capacity > room.capacity:
             print("Update failed: invalid capacity")
             return False
+        # Check capacity not less than registrations
+        registered_count = session.scalar( select(func.count())
+                                          .select_from(ClassRegistration)
+                                          .where(ClassRegistration.class_id == class_id))
+        if new_capacity < registered_count:
+            print("Update failed: capacity is below registered members")
+            return False
 
         # Check for room conflicts, excluding this class
         room_conflict = select(GroupClass).where(
@@ -182,7 +189,22 @@ def update_group_class(class_id, class_name=None, description=None,
         if session.scalars(room_conflict).first() or session.scalars(pt_conflict).first():
             print("Update failed: room is already booked")
             return False
+        # check trainer availability
+        availability = select(TrainerAvailability).where(TrainerAvailability.trainer_id == group_class.trainer_id, TrainerAvailability.start_time <= new_start, TrainerAvailability.end_time >= new_end)
 
+        if session.scalars(availability).first() is None:
+            print("Update failed: trainer is not available")
+            return False
+
+        # check overlapping group classes for the trainer
+        trainer_conflict = select(GroupClass).where(GroupClass.trainer_id == group_class.trainer_id, GroupClass.class_id != class_id, GroupClass.start_time < new_end, GroupClass.end_time > new_start)
+
+        # check overlapping PT sessions for the trainer
+        trainer_pt_conflict = select(PTSession).where(PTSession.trainer_id == group_class.trainer_id, PTSession.start_time < new_end, PTSession.end_time > new_start)
+
+        if session.scalars(trainer_conflict).first() or session.scalars(trainer_pt_conflict).first():
+            print("Update failed: trainer is already busy")
+            return False
         # Apply the changes
         if class_name is not None:
             group_class.class_name = class_name

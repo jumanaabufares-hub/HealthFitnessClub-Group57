@@ -1,3 +1,5 @@
+from models.group_class import GroupClass
+from models.class_registration import ClassRegistration
 #PT session scheduling (member operation)
 from datetime import datetime
 from sqlalchemy import select
@@ -73,8 +75,23 @@ def check_booking(session, member_id, trainer_id, room_id, start_time, end_time,
     if session.scalars(s).first() is not None:
         return "member already has a session at that time"
 
-    #TODO once the class registration model is in the repo: also check the member isn't in a class then
+    # check trainer group class conflicts
+    class_overlap = select(GroupClass).where(GroupClass.trainer_id == trainer_id, GroupClass.start_time < end_time, GroupClass.end_time > start_time)
 
+    if session.scalars(class_overlap).first() is not None:
+        return "trainer already has a group class at that time"
+
+    # Check room group class overlaps
+    room_class_overlap = select(GroupClass).where(GroupClass.room_id == room_id, GroupClass.start_time < end_time, GroupClass.end_time > start_time)
+
+    if session.scalars(room_class_overlap).first() is not None:
+        return "room already has a group class at that time"
+
+    # check member group class overlaps
+    member_class_overlap = select(GroupClass).join(ClassRegistration, ClassRegistration.class_id == GroupClass.class_id).where(ClassRegistration.member_id == member_id, GroupClass.start_time < end_time, GroupClass.end_time > start_time)
+
+    if session.scalars(member_class_overlap).first() is not None:
+        return "member already has a group class at that time"
     #all checks passed
     return None
 
