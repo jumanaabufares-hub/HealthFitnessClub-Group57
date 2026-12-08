@@ -13,6 +13,7 @@ from models.trainer import Trainer
 from models.trainer_availability import TrainerAvailability
 from models.room import Room
 from models.pt_session import PTSession
+from models.group_class import GroupClass
 
 #to create tables in postgreSQL:
 Base.metadata.create_all(engine)
@@ -83,12 +84,15 @@ def add_trainer(first_name, last_name, email, phone, specialization=None):
         return new_trainer.trainer_id
 
 
-        #true if the trainer has any PT session inside this time window
+#true if the trainer has any PT session or group class inside this time window
 def has_sessions_in_window(session, trainer_id, start_time, end_time):
     s = select(PTSession).where(PTSession.trainer_id == trainer_id,
                                 PTSession.start_time < end_time,
                                 PTSession.end_time > start_time)
-    return session.scalars(s).first() is not None
+    c = select(GroupClass).where(GroupClass.trainer_id == trainer_id,
+                                 GroupClass.start_time < end_time,
+                                 GroupClass.end_time > start_time)
+    return session.scalars(s).first() is not None or session.scalars(c).first() is not None
 
 
 # operations:
@@ -134,7 +138,7 @@ def update_availability(trainer_id, old_start_time, new_start_time, new_end_time
 
         #don't move a window that already has sessions booked in it
         if has_sessions_in_window(session, trainer_id, slot.start_time, slot.end_time):
-            print("Update failed: this window has booked sessions, cancel them first")
+            print("Update failed: this window has booked sessions or classes, cancel them first")
             return None
 
         slot.start_time = new_start_time
@@ -158,7 +162,7 @@ def remove_availability(trainer_id, start_time):
             return None
 
         if has_sessions_in_window(session, trainer_id, slot.start_time, slot.end_time):
-            print("Remove failed: this window has booked sessions, cancel them first")
+            print("Remove failed: this window has booked sessions or classes, cancel them first")
             return None
 
         session.delete(slot)
@@ -166,6 +170,7 @@ def remove_availability(trainer_id, start_time):
         return True
 
 #SCHEDULE VIEW: the trainer's upcoming PT sessions, earliest first
+#SCHEDULE VIEW: the trainer's upcoming PT sessions and group classes, earliest first
 def view_trainer_schedule(trainer_id):
     with SessionLocal() as session:
         if session.get(Trainer, trainer_id) is None:
@@ -175,17 +180,26 @@ def view_trainer_schedule(trainer_id):
         s = (select(PTSession)
              .options(joinedload(PTSession.member), joinedload(PTSession.room))
              .where(PTSession.trainer_id == trainer_id,
-                    PTSession.start_time >= datetime.now())
-             .order_by(PTSession.start_time))
+                    PTSession.start_time >= datetime.now()))
 
+        #each entry is (start time, text) so PT sessions and classes can be sorted together
         schedule = []
         for pt in session.scalars(s).all():
-            schedule.append(f"{pt.start_time:%a %b %d %H:%M}-{pt.end_time:%H:%M}  PT session with "
-                            f"{pt.member.first_name} {pt.member.last_name} in {pt.room.room_name}")
+            schedule.append((pt.start_time, f"{pt.start_time:%a %b %d %H:%M}-{pt.end_time:%H:%M}  PT session with "
+                                            f"{pt.member.first_name} {pt.member.last_name} in {pt.room.room_name}"))
 
-        #TODO once the GroupClass model is in the repo: add this trainer's upcoming classes here
+        #upcoming group classes this trainer teaches
+        c = (select(GroupClass)
+             .options(joinedload(GroupClass.room))
+             .where(GroupClass.trainer_id == trainer_id,
+                    GroupClass.start_time >= datetime.now()))
+        for gc in session.scalars(c).all():
+            schedule.append((gc.start_time, f"{gc.start_time:%a %b %d %H:%M}-{gc.end_time:%H:%M}  Group class "
+                                            f"'{gc.class_name}' in {gc.room.room_name}"))
 
-        return schedule
+        #earliest first
+        schedule.sort(key=lambda item: item[0])
+        return [text for start, text in schedule]
 
 #MEMBER LOOKUP: search the trainer's OWN clients by name (any capitals)
 #shows each one's current goal and latest metric. read-only: no add, no commit

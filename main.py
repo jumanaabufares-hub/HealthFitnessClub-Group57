@@ -25,7 +25,8 @@ ROLES = {
         "name": "Member",
         "modules": [
             "app.member_operations",
-            "app.dashboard_operations"
+            "app.dashboard_operations",
+            "app.pt_session_operations"
         ]
     },
     "2": {
@@ -37,7 +38,6 @@ ROLES = {
     "3": {
         "name": "Administrative Staff",
         "modules": [
-            "app.pt_session_operations",
             "app.room_class_operations",
             "app.billing_operations"
         ]
@@ -48,7 +48,7 @@ ROLES = {
 # Internal functions should not appear in the menu
 HIDDEN_FUNCTIONS = {
     "has_sessions_in_window",
-    "member_lookup",
+    "overlapping_pt_sessions",
     "create_member_dashboard_view"
 }
 
@@ -200,6 +200,12 @@ def role_menu(role):
 
 
 def main():
+
+    #set up the database: tables, trigger and index (trainer_operations), then the dashboard view
+    import app.trainer_operations
+    from app.dashboard_operations import create_member_dashboard_view
+    create_member_dashboard_view()
+
     while True:
         print("\n=== HEALTH & FITNESS CLUB ===")
         print("1. Member")
