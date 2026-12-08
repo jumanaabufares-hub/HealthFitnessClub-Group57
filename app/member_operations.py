@@ -1,3 +1,4 @@
+from models.admin_staff import AdminStaff
 from models.invoice import Invoice
 from models.invoice_line_item import InvoiceLineItem
 from models.payment import Payment
