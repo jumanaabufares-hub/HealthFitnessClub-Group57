@@ -2,7 +2,7 @@
 import importlib
 import inspect
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 # Register all SQLAlchemy models
 import models.member
@@ -152,7 +152,7 @@ def run_function(name, func):
             arguments[parameter.name] = convert_input(
                 value, parameter
             )
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OverflowError, InvalidOperation):
             print(f"Invalid value for {parameter.name}")
             return
 
