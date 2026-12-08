@@ -69,7 +69,7 @@ def add_fitness_goal(member_id,goal_type, target_value, start_date):
         member=session.get(Member, member_id)
         #check if member is none
         if member is None:
-            return None
+            return f"Member {member_id} not found"
 
         new_fitness_goal=FitnessGoal(member_id=member_id,
                                      goal_type=goal_type,
@@ -115,6 +115,11 @@ def add_health_metric(member_id, height, weight, heart_rate):
                                      height=height,
                                      weight=weight,
                                      heart_rate=heart_rate)
+        if height <= 0 or weight <= 0:
+         return "Height and weight must be greater than 0"
+
+        if heart_rate <= 0:
+            return "Heart rate must be greater than 0"
         session.add(new_health_metric)
         session.commit()
         return new_health_metric.metric_id
