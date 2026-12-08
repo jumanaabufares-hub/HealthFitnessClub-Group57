@@ -337,3 +337,26 @@ def register_for_class(member_id, class_id):
 
         print("Registration successful!")
         return registration.registration_id
+    # ADMIN: Add an administrative staff member
+def add_admin(first_name, last_name, email):
+
+    # Check that the required fields are filled in
+    if not first_name or not last_name or not email:
+        print("Add admin failed: first name, last name and email are required")
+        return None
+
+    with SessionLocal() as session:
+
+        # Check that the email is not already used
+        existing = select(AdminStaff).where(AdminStaff.email == email)
+
+        if session.scalars(existing).first():
+            print("Add admin failed: email already registered")
+            return None
+
+        new_admin = AdminStaff(first_name=first_name, last_name=last_name, email=email)
+        session.add(new_admin)
+        session.commit()
+
+        print("Admin added successfully!")
+        return new_admin.admin_id
