@@ -26,7 +26,8 @@ ROLES = {
         "modules": [
             "app.member_operations",
             "app.dashboard_operations",
-            "app.pt_session_operations"
+            "app.pt_session_operations",
+            "app.class_registration_operations"
         ]
     },
     "2": {
@@ -49,7 +50,8 @@ ROLES = {
 HIDDEN_FUNCTIONS = {
     "has_sessions_in_window",
     "overlapping_pt_sessions",
-    "create_member_dashboard_view"
+    "create_member_dashboard_view",
+     "register_for_class"
 }
 
 
