@@ -207,7 +207,7 @@ def member_lookup(trainer_id, search_name):
     #"ALEX" -> "alex%" = names that start with what was typed
     pattern = search_name.strip().lower() + "%"
 
-    #same expression as the index: lower(first_name || ' ' || last_name)
+    #same expression as the index so we can use the index: lower(first_name || ' ' || last_name)
     full_name = func.lower(Member.first_name + literal_column("' '", Text) + Member.last_name)
 
     with SessionLocal() as session:

@@ -112,6 +112,7 @@ def book_pt_session(member_id, trainer_id, room_id, start_time, end_time):
                                    end_time=end_time)
         session.add(new_pt_session)
         session.commit()
+        print("Booked! Session ID:", new_pt_session.pt_session_id)
         return new_pt_session.pt_session_id
 
 #RESCHEDULE: a member moves their own session to a new time (and optionally a new room)
