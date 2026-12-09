@@ -44,6 +44,11 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:5433:127.0.0.1:5432 YOUR_USERNAM
 
 Replace the username and server IP with your connection details. Keep the SSH terminal open.
 
+**Load sample data (run once, before the CLI):**
+```bash
+python -m app.seed
+```
+
 ## Building and Running
 
 **1. Verify the PostgreSQL connection:**
