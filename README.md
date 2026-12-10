@@ -132,7 +132,7 @@ The CLI provides three role-based menus:
 - Presented the Member and Billing ORM code and functionality demo.
 - Demonstrated successful and failure cases through the CLI and verified results in pgAdmin.
 
-### Rami
+### Rami Hassan
 
 **Code Implementation**
 
